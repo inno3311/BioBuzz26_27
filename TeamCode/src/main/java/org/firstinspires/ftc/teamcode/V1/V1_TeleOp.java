@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.V1;
 
 import com.pedropathing.follower.Follower;
+import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -9,6 +10,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.FlywheelHW;
 import org.firstinspires.ftc.teamcode.subsystems.Flywheel;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeHW;
+import org.firstinspires.ftc.teamcode.subsystems.LimelightHW;
 import org.firstinspires.ftc.teamcode.subsystems.NectarTriggerHW;
 import org.firstinspires.ftc.teamcode.subsystems.PollenTriggerHW;
 
@@ -32,6 +34,8 @@ public class V1_TeleOp extends OpMode {
     PollenTriggerHW m_pollenServo;
 
     NectarTriggerHW m_nectarServo;
+
+    LimelightHW m_limelight3A;
     TelemetryManager panels;
 
 
@@ -46,6 +50,8 @@ public class V1_TeleOp extends OpMode {
 
         m_pollenServo = new PollenTriggerHW(this, "pollenServo");
         m_nectarServo = new NectarTriggerHW(this, "nectarServo");
+
+        m_limelight3A = new LimelightHW(this, "limelight");
 
         panels = PanelsTelemetry.INSTANCE.getTelemetry();
     }
@@ -162,6 +168,10 @@ public class V1_TeleOp extends OpMode {
             m_nectarServo.close();
         }
 
+
+        telemetry.addData(
+            "Robot Pos", m_limelight3A.getLatestResult()
+        );
 
         telemetry.addData(
             "Target Vel", m_flywheel.getTargetVelocity()
