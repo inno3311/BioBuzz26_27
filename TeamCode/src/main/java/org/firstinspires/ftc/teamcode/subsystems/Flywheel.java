@@ -29,18 +29,18 @@ public class Flywheel {
     @Configurable
     public static class FlyWheelConfigurables {
         @Sorter(sort = 0)
-        public static double p = 0.5;
+        public static double p = 0.7;
 
         @Sorter(sort = 1)
-        public static double i = 0.0;
+        public static double i = 0.0001;
 
         @Sorter(sort = 2)
         public static double d = 0.0;
 
         @Sorter(sort = 3)
-        public static double f = 15.0;
+        public static double f = 17.0;
 
-        public static double setVel = 1500;
+        public static double setVel = 1400;
     }
 
     //private double targetVelocity = 0.0;

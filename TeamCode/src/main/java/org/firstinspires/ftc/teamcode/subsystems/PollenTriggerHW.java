@@ -88,6 +88,6 @@ public class PollenTriggerHW
    ///  Commands Functions
    /////////////////////////////////
 
-   public Command openPollenCommand = instant(this::open); //Opens Pollen servo gate
+   public Command shootPollenCommand = instant(this::open); //Opens Pollen servo gate
    public Command closePollenCommand = instant(this::close); //Closes Pollen servo gate
 }

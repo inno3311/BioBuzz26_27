@@ -84,7 +84,7 @@ public class NectarTriggerHW
    ///  Commands Functions
    /////////////////////////////////
 
-   public Command openNectarCommand = instant(this::open); //Opens Nectar servo gate
+   public Command shootNectarCommand = instant(this::open); //Opens Nectar servo gate
    public Command closeNectarCommand = instant(this::close); //Closes Nectar servo gate
 
 }

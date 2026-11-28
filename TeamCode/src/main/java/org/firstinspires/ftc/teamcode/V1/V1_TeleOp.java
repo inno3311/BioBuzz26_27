@@ -32,7 +32,7 @@ public class V1_TeleOp extends OpMode {
 
     NectarTriggerHW m_nectarServo;
 
-    LimelightHW m_limelight3A;
+    //LimelightHW m_limelight3A;
     TelemetryManager panels;
 
 
@@ -48,7 +48,7 @@ public class V1_TeleOp extends OpMode {
         m_pollenServo = new PollenTriggerHW(this, "pollenServo");
         m_nectarServo = new NectarTriggerHW(this, "nectarServo");
 
-        m_limelight3A = new LimelightHW(this, "limelight");
+        //m_limelight3A = new LimelightHW(this, "limelight");
 
         panels = PanelsTelemetry.INSTANCE.getTelemetry();
     }
@@ -65,7 +65,7 @@ public class V1_TeleOp extends OpMode {
     {
 
 
-        // Send real-time data back to Panels dashboard
+
 //        telemetry.addData("Path Busy", follower.isBusy());
 //        telemetry.addData("X", follower.pose().x());
 //        telemetry.addData("Y", follower.pose().y());
@@ -111,11 +111,6 @@ public class V1_TeleOp extends OpMode {
 
         m_follower.update();
 
-        // Send real-time data back to Panels dashboard
-//        telemetry.addData("Path Busy", m_follower.isBusy());
-//        telemetry.addData("X", m_follower.pose().x());
-//        telemetry.addData("Y", m_follower.pose().y());
-//        telemetry.addData("Heading", Math.toDegrees(m_follower.pose().heading()));
         //telemetry.update();
 
 
@@ -166,12 +161,11 @@ public class V1_TeleOp extends OpMode {
         }
 
 
-
-        telemetry.addData(
-            "Target Vel", m_flywheel.getTargetVelocity()
-        );
         telemetry.addData(
             "Actual Vel", m_flywheel.getCurrentVelocity()
+        );
+        telemetry.addData(
+            "Target Vel", m_flywheel.getTargetVelocity()
         );
         telemetry.addData(
             "Velocity Error", m_flywheel.getError()
@@ -182,12 +176,12 @@ public class V1_TeleOp extends OpMode {
         telemetry.addData("CurPos Pollen trigger", m_pollenServo.getCurrentPos());
         telemetry.addData("CurPos Nectar trigger", m_nectarServo.getCurrentPos());
 
-        panels.addData("cur vel", m_flywheel.getCurrentVelocity());
-        panels.addData("set vel", m_flywheel.getTargetVelocity());
+        panels.addData("Cur vel", m_flywheel.getCurrentVelocity());
+        panels.addData("Set vel", m_flywheel.getTargetVelocity());
         panels.addData("0", 0);
 
-        telemetry.addData("Left Side Up", m_limelight3A.isLeftSideUp());
-        telemetry.addData("Right Side Up", m_limelight3A.isRightSideUp());
+//        telemetry.addData("Left Side Up", m_limelight3A.isLeftSideUp());
+//        telemetry.addData("Right Side Up", m_limelight3A.isRightSideUp());
 
         panels.update(telemetry);
     }

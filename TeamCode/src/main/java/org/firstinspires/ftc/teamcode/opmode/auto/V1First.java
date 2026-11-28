@@ -2,6 +2,7 @@
 package org.firstinspires.ftc.teamcode.opmode.auto;
 
 import com.bylazar.telemetry.PanelsTelemetry;
+import com.bylazar.telemetry.TelemetryManager;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
@@ -27,7 +28,7 @@ import org.firstinspires.ftc.teamcode.subsystems.LimelightHW;
 import org.firstinspires.ftc.teamcode.subsystems.NectarTriggerHW;
 import org.firstinspires.ftc.teamcode.subsystems.PollenTriggerHW;
 
-@Autonomous(name = "Pedro Auto Template", group = "Auto")
+@Autonomous(name = "V1First", group = "Auto")
 public class V1First extends OpMode {
 
     // =====================================
@@ -44,8 +45,9 @@ public class V1First extends OpMode {
 
     NectarTriggerHW m_nectarServo;
 
-    LimelightHW m_limelight3A;
+    //LimelightHW m_limelight3A;
 
+    TelemetryManager panels;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -54,10 +56,11 @@ public class V1First extends OpMode {
     // =====================================
 
     private final Pose startPose =
-        poseFactory.of(24, 24, 0);
+        poseFactory.of(51, 8.75, 270);
+    //poseFactory.of(56, 9, 90);
 
     private final Pose shootPose =
-        poseFactory.of(48, 48, 0);
+        poseFactory.of(51, 17.75, 270);
 
     private final Pose parkPose =
         poseFactory.of(72, 24, 90);
@@ -73,6 +76,8 @@ public class V1First extends OpMode {
         Scheduler.reset();
 
         m_flywheel = new Flywheel(this.hardwareMap, "flywheel");
+        m_flywheel.applyPIDF();
+
         m_intake = new IntakeHW(this, "intake");
 
         m_pollenServo = new PollenTriggerHW(this, "pollenServo");
@@ -80,7 +85,7 @@ public class V1First extends OpMode {
 
         //m_limelight3A = new LimelightHW(this, "limelight");
 
-        //panels = PanelsTelemetry.INSTANCE.getTelemetry();
+        panels = PanelsTelemetry.INSTANCE.getTelemetry();
 
         // Initialize Pedro
         follower = Constants.create(hardwareMap);
@@ -177,19 +182,15 @@ public class V1First extends OpMode {
             // Drive to shooting position
             follow(follower, startToShoot()),
 
-
-            // Run shooter and turret simultaneously;
-            // parallel(
-            //     shooter.spinUp(),
-            //     turret.aimAtAprilTag()
-            // ),
-
             // Wait for shooter readiness
              waitUntil(() -> m_flywheel.isFlywheelReady()),
 
-            // Shoot
-            m_pollenServo.openPollenCommand,
-            waitMs(5000)
+            // Shoot Pollen
+            m_pollenServo.shootPollenCommand,
+            waitMs(6000),
+
+            // Close Pollen
+            m_pollenServo.closePollenCommand
 
             // Drive to parking position
             //follow(follower, shootToPark())
@@ -222,7 +223,23 @@ public class V1First extends OpMode {
             follower.completion()
         );
 
+        telemetry.addData(
+            "Target Vel", m_flywheel.getTargetVelocity()
+        );
+        telemetry.addData(
+            "Actual Vel", m_flywheel.getCurrentVelocity()
+        );
+        telemetry.addData(
+            "Velocity Error", m_flywheel.getError()
+        );
+
         telemetry.update();
+
+        panels.addData("cur vel", m_flywheel.getCurrentVelocity());
+        panels.addData("set vel", m_flywheel.getTargetVelocity());
+        panels.addData("0", 0);
+
+        panels.update(telemetry);
     }
 }
 

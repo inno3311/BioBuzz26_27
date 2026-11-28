@@ -4,10 +4,8 @@ import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.DistanceSensorSS;
-import org.firstinspires.ftc.teamcode.subsystems.FlywheelHW;
 
 //import com.bylazar.telemetry.PanelsTelemetry;
 //import com.bylazar.panels.telemetry.TelemetryManager;
@@ -24,7 +22,7 @@ public class TeleOpTest extends OpMode {
 
     private Follower m_follower;
 
-    FlywheelHW m_flywheel;
+    //Flywheel m_flywheel;
 
     DistanceSensorSS m_distanceSensor;
 
@@ -33,7 +31,7 @@ public class TeleOpTest extends OpMode {
         m_follower = Constants.create(hardwareMap);
 
         m_distanceSensor = new DistanceSensorSS((this));
-        m_flywheel = new FlywheelHW(this, "flywheel");
+        //m_flywheel = new FlywheelHW(this, "flywheel");
 
 //        TelemetryManager panelsTelemetry =
 //            PanelsTelemetry.INSTANCE.getTelemetry();

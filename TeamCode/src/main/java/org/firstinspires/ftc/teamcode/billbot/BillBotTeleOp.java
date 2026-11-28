@@ -1,12 +1,8 @@
 package org.firstinspires.ftc.teamcode.billbot;
 
-import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.subsystems.DistanceSensorSS;
-import org.firstinspires.ftc.teamcode.subsystems.FlywheelHW;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeHW;
 
 //import com.bylazar.telemetry.PanelsTelemetry;
@@ -24,7 +20,7 @@ public class BillBotTeleOp extends OpMode {
 
     private DriveBaseHW m_driveBase;
 
-    FlywheelHW m_flywheel;
+    //Flywheel m_flywheel;
 
     IntakeHW m_intake;
 
@@ -33,7 +29,7 @@ public class BillBotTeleOp extends OpMode {
 
         m_driveBase = new DriveBaseHW();
         m_driveBase.init(this.hardwareMap);
-        m_flywheel = new FlywheelHW(this, "flywheel");
+        //m_flywheel = new Flywheel(this, "flywheel");
         m_intake = new IntakeHW(this, "intake");
     }
 
@@ -59,14 +55,14 @@ public class BillBotTeleOp extends OpMode {
 
         if (gamepad2.rightBumperWasPressed())
         {
-            m_flywheel.increase_power();
+           //m_flywheel.increase_power();
         }
         else if (gamepad2.leftBumperWasPressed())
         {
-            m_flywheel.decrease_power();
+            //m_flywheel.decrease_power();
         }
 
-        telemetry.addData("flywheelPower", m_flywheel.getPower());
+        //telemetry.addData("flywheelPower", m_flywheel.getPower());
 
         if (gamepad1.right_trigger > 0.1)
         {
@@ -80,7 +76,7 @@ public class BillBotTeleOp extends OpMode {
 
         if (gamepad1.left_trigger > 0.1)
         {
-            m_intake.outtake();
+            m_intake.eject();
         }
         else if (gamepad1.left_trigger <= 0.1)
         {
