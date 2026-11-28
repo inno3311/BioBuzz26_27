@@ -1,5 +1,8 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import static com.pedropathing.ivy.commands.Commands.instant;
+
+import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.Servo;
 
@@ -81,5 +84,7 @@ public class NectarTriggerHW
    ///  Commands Functions
    /////////////////////////////////
 
+   public Command openNectarCommand = instant(this::open); //Opens Nectar servo gate
+   public Command closeNectarCommand = instant(this::close); //Closes Nectar servo gate
 
 }

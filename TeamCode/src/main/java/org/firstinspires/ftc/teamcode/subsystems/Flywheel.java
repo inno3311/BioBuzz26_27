@@ -1,6 +1,11 @@
 
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import static com.pedropathing.ivy.commands.Commands.instant;
+
+import static java.lang.Math.abs;
+
+import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -57,6 +62,10 @@ public class Flywheel {
         motor.setVelocity(Flywheel.FlyWheelConfigurables.setVel);
     }
 
+    public void setVelocity() {
+        motor.setVelocity(Flywheel.FlyWheelConfigurables.setVel);
+    }
+
     // Set speed in RPM, assuming the encoder reports motor-shaft RPM
     public void setRPM(double rpm) {
         setVelocity(rpm * motor.getMotorType().getTicksPerRev() / 60.0);
@@ -91,8 +100,9 @@ public class Flywheel {
         return motor.getVelocity() * -1;
     }
 
+    //Error of motor velocity minus expected velocity. Negative value means flywheel is too slow. Vice versa means too fast.
     public double getError() {
-        return Flywheel.FlyWheelConfigurables.setVel - motor.getVelocity();
+        return abs(motor.getVelocity()) - Flywheel.FlyWheelConfigurables.setVel;
     }
 
     public void increaseVelocity() {
@@ -101,6 +111,20 @@ public class Flywheel {
 
     public void decreaseVelocity() {
         Flywheel.FlyWheelConfigurables.setVel -= 50;
+    }
+
+    public boolean isFlywheelReady() {
+        double targetVelocity = getTargetVelocity();
+        double currentVelocity = getCurrentVelocity();
+
+        if (targetVelocity <= currentVelocity)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
     }
     public double getRPM() {
         return motor.getVelocity() * 60.0
@@ -138,4 +162,15 @@ public class Flywheel {
                 : DcMotor.Direction.FORWARD
         );
     }
+
+    /////////////////////////////////
+    ///  Commands Functions
+    /////////////////////////////////
+    public Command setVelocityCommand = instant(this::setVelocity); //Starts flywheel
+    public Command stopFlywheelCommand = instant(this::stop); //Stops flywheel
+    public Command increaseFlywheelCommand = instant(this::increaseVelocity); //Increases speed by 50 ticks per second
+    public Command decreaseFlywheelCommand = instant(this::decreaseVelocity); //Decreases speed by 50 ticks per second
+    public Command getTargetVelocityCommand = instant(this::getTargetVelocity); //Gets value of expected velocity
+    public Command getCurrentVelocityCommand = instant(this::getCurrentVelocity); //Gets value of actual velocity
+    public Command flywheelReadiness = instant(this::isFlywheelReady); //Outputs boolean value. Tells whether the flywheel is up to speed or not
 }

@@ -1,13 +1,11 @@
 package org.firstinspires.ftc.teamcode.V1;
 
 import com.pedropathing.follower.Follower;
-import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.billbot.DriveBaseHW;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-import org.firstinspires.ftc.teamcode.subsystems.FlywheelHW;
 import org.firstinspires.ftc.teamcode.subsystems.Flywheel;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeHW;
 import org.firstinspires.ftc.teamcode.subsystems.LimelightHW;
@@ -26,7 +24,6 @@ public class V1_TeleOp extends OpMode {
 
     private Follower m_follower;
 
-    //FlywheelHW m_flywheel;
     Flywheel m_flywheel;
 
     IntakeHW m_intake;
@@ -92,7 +89,7 @@ public class V1_TeleOp extends OpMode {
         }
         else if (gamepad1.left_trigger > 0.1)
         {
-            m_intake.outtake();
+            m_intake.eject();
         }
         else if (gamepad1.left_trigger <= 0.1)
         {
@@ -115,10 +112,10 @@ public class V1_TeleOp extends OpMode {
         m_follower.update();
 
         // Send real-time data back to Panels dashboard
-        telemetry.addData("Path Busy", m_follower.isBusy());
-        telemetry.addData("X", m_follower.pose().x());
-        telemetry.addData("Y", m_follower.pose().y());
-        telemetry.addData("Heading", Math.toDegrees(m_follower.pose().heading()));
+//        telemetry.addData("Path Busy", m_follower.isBusy());
+//        telemetry.addData("X", m_follower.pose().x());
+//        telemetry.addData("Y", m_follower.pose().y());
+//        telemetry.addData("Heading", Math.toDegrees(m_follower.pose().heading()));
         //telemetry.update();
 
 
@@ -169,9 +166,6 @@ public class V1_TeleOp extends OpMode {
         }
 
 
-        telemetry.addData(
-            "Robot Pos", m_limelight3A.getLatestResult()
-        );
 
         telemetry.addData(
             "Target Vel", m_flywheel.getTargetVelocity()
@@ -188,10 +182,12 @@ public class V1_TeleOp extends OpMode {
         telemetry.addData("CurPos Pollen trigger", m_pollenServo.getCurrentPos());
         telemetry.addData("CurPos Nectar trigger", m_nectarServo.getCurrentPos());
 
-        panels.addData("curr vel", m_flywheel.getCurrentVelocity());
+        panels.addData("cur vel", m_flywheel.getCurrentVelocity());
         panels.addData("set vel", m_flywheel.getTargetVelocity());
         panels.addData("0", 0);
 
+        telemetry.addData("Left Side Up", m_limelight3A.isLeftSideUp());
+        telemetry.addData("Right Side Up", m_limelight3A.isRightSideUp());
 
         panels.update(telemetry);
     }

@@ -50,12 +50,11 @@ public class IntakeHW
    /////////////////////////////////
 
 
-
    public void intake()
    {
       m_intake.setPower(1.0);
    }
-   public void outtake()
+   public void eject()
    {
       m_intake.setPower(-1.0);
    }
@@ -74,8 +73,8 @@ public class IntakeHW
    ///  Commands Functions
    /////////////////////////////////
 
-   Command startIntakeCommand = instant(this::intake);
-
-
+   public Command startIntakeCommand = instant(this::intake); //Runs intake to pull Pollen/Nectar IN
+   public Command stopIntakeCommand = instant(this::stop); //Ejects Pollen/Nectar
+   public Command reverseIntakeCommand = instant(this::eject); //Stops intake
 
 }

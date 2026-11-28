@@ -1,5 +1,8 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import static com.pedropathing.ivy.commands.Commands.instant;
+
+import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -85,5 +88,6 @@ public class PollenTriggerHW
    ///  Commands Functions
    /////////////////////////////////
 
-
+   public Command openPollenCommand = instant(this::open); //Opens Pollen servo gate
+   public Command closePollenCommand = instant(this::close); //Closes Pollen servo gate
 }

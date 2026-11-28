@@ -1,0 +1,228 @@
+
+package org.firstinspires.ftc.teamcode.opmode.auto;
+
+import com.bylazar.telemetry.PanelsTelemetry;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+
+import com.pedropathing.follower.Follower;
+import com.pedropathing.math.Pose;
+import com.pedropathing.api.PoseFactory;
+import com.pedropathing.paths.Path;
+
+import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.Scheduler;
+
+import static com.pedropathing.api.Paths.*;
+import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.groups.Groups.sequential;
+import static com.pedropathing.ivy.groups.Groups.parallel;
+import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+import static com.pedropathing.ivy.commands.Commands.*;
+
+import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.subsystems.Flywheel;
+import org.firstinspires.ftc.teamcode.subsystems.IntakeHW;
+import org.firstinspires.ftc.teamcode.subsystems.LimelightHW;
+import org.firstinspires.ftc.teamcode.subsystems.NectarTriggerHW;
+import org.firstinspires.ftc.teamcode.subsystems.PollenTriggerHW;
+
+@Autonomous(name = "Pedro Auto Template", group = "Auto")
+public class V1First extends OpMode {
+
+    // =====================================
+    // PEDRO
+    // =====================================
+
+    private Follower follower;
+
+    Flywheel m_flywheel;
+
+    IntakeHW m_intake;
+
+    PollenTriggerHW m_pollenServo;
+
+    NectarTriggerHW m_nectarServo;
+
+    LimelightHW m_limelight3A;
+
+
+    private final PoseFactory poseFactory = PoseFactory.degrees();
+
+    // =====================================
+    // AUTONOMOUS POSES
+    // =====================================
+
+    private final Pose startPose =
+        poseFactory.of(24, 24, 0);
+
+    private final Pose shootPose =
+        poseFactory.of(48, 48, 0);
+
+    private final Pose parkPose =
+        poseFactory.of(72, 24, 90);
+
+    // =====================================
+    // INITIALIZATION
+    // =====================================
+
+    @Override
+    public void init() {
+
+        // Reset Ivy scheduler
+        Scheduler.reset();
+
+        m_flywheel = new Flywheel(this.hardwareMap, "flywheel");
+        m_intake = new IntakeHW(this, "intake");
+
+        m_pollenServo = new PollenTriggerHW(this, "pollenServo");
+        m_nectarServo = new NectarTriggerHW(this, "nectarServo");
+
+        //m_limelight3A = new LimelightHW(this, "limelight");
+
+        //panels = PanelsTelemetry.INSTANCE.getTelemetry();
+
+        // Initialize Pedro
+        follower = Constants.create(hardwareMap);
+        // Set starting robot position
+        follower.setPose(startPose);
+        // Initial localization update
+        follower.update();
+
+        telemetry.addLine("Pedro Initialized");
+        telemetry.addLine("Ivy Initialized");
+        telemetry.update();
+    }
+
+    // =====================================
+    // INITIALIZATION LOOP
+    // =====================================
+
+    @Override
+    public void init_loop() {
+
+        // Update localization
+        follower.update();
+
+        updateTelemetry();
+    }
+
+    // =====================================
+    // START AUTONOMOUS
+    // =====================================
+
+    @Override
+    public void start() {
+
+        // Schedule autonomous routine
+        schedule(autoRoutine());
+    }
+
+    // =====================================
+    // MAIN LOOP
+    // =====================================
+
+    @Override
+    public void loop() {
+
+        // Update Pedro
+        follower.update();
+
+        // Execute Ivy commands
+        Scheduler.execute();
+
+        // Update telemetry
+        updateTelemetry();
+    }
+
+    // =====================================
+    // STOP
+    // =====================================
+
+    @Override
+    public void stop() {
+
+        // Stop Pedro
+        follower.stop();
+
+        // Cancel/reset Ivy commands
+        Scheduler.reset();
+    }
+
+    // =====================================
+    // PATH CREATION
+    // =====================================
+
+    private Path startToShoot() {
+
+        return line(startPose, shootPose)
+            .linear(startPose, shootPose);
+    }
+
+    private Path shootToPark() {
+
+        return line(shootPose, parkPose)
+            .linear(shootPose, parkPose);
+    }
+
+    // =====================================
+    // AUTONOMOUS COMMANDS
+    // =====================================
+
+    private Command autoRoutine() {
+
+        return sequential(
+
+            m_flywheel.setVelocityCommand,
+            // Drive to shooting position
+            follow(follower, startToShoot()),
+
+
+            // Run shooter and turret simultaneously;
+            // parallel(
+            //     shooter.spinUp(),
+            //     turret.aimAtAprilTag()
+            // ),
+
+            // Wait for shooter readiness
+             waitUntil(() -> m_flywheel.isFlywheelReady()),
+
+            // Shoot
+            m_pollenServo.openPollenCommand,
+            waitMs(5000)
+
+            // Drive to parking position
+            //follow(follower, shootToPark())
+
+        );
+    }
+
+    // =====================================
+    // TELEMETRY
+    // =====================================
+
+    private void updateTelemetry() {
+
+        Pose currentPose = follower.pose();
+
+        telemetry.addData("X", currentPose.x());
+        telemetry.addData("Y", currentPose.y());
+
+        telemetry.addData(
+            "Heading",
+            Math.toDegrees(currentPose.heading())
+        );
+
+        telemetry.addData("Pedro Mode", follower.mode());
+        telemetry.addData("Following", follower.following());
+        telemetry.addData("Busy", follower.isBusy());
+
+        telemetry.addData(
+            "Path Completion",
+            follower.completion()
+        );
+
+        telemetry.update();
+    }
+}
+

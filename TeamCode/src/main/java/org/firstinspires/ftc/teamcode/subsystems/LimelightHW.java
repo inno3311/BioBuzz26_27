@@ -1,6 +1,10 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
+import static com.pedropathing.ivy.commands.Commands.instant;
+
+import com.pedropathing.ivy.Command;
 import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
@@ -53,30 +57,104 @@ public class LimelightHW
       m_limelight3A.start();
    }
 
-   public Pose3D getLatestResult()
-   {
-      LLResult llResult = m_limelight3A.getLatestResult();
+   LLResult result = m_limelight3A.getLatestResult();
 
-      if (llResult != null && llResult.isValid())
+   //Checks if the left side of the Red Alliance HIVE (looking from Red Alliance toward HIVES)
+   public boolean isLeftSideUp()
+   {
+      if (result != null && result.isValid())
       {
-         Pose3D pose3d = llResult.getBotpose();
-         return pose3d;
+
+         for (LLResultTypes.FiducialResult fiducial : result.getFiducialResults())
+         {
+            int tagID = fiducial.getFiducialId();
+
+            if (tagID == 30)
+            {
+               return true;
+            }
+            else if (tagID == 31)
+            {
+               return true;
+            }
+            else if (tagID == 32)
+            {
+               return true;
+            }
+            else if (tagID == 33)
+            {
+               return true;
+            }
+            else
+            {
+               return false;
+            }
+
+         }
+
       }
-      else
-      {
-         return null;
-      }
+
+      return false;
    }
 
+   //Checks if the right side of the Red Alliance HIVE (looking from Red Alliance toward HIVES)
+   public boolean isRightSideUp()
+   {
+      if (result != null && result.isValid())
+      {
 
+         for (LLResultTypes.FiducialResult fiducial : result.getFiducialResults())
+         {
+            int tagID = fiducial.getFiducialId();
+
+            if (tagID == 34)
+            {
+               return true;
+            }
+            else if (tagID == 35)
+            {
+               return true;
+            }
+            else if (tagID == 36)
+            {
+               return true;
+            }
+            else if (tagID == 37)
+            {
+               return true;
+            }
+            else
+            {
+               return false;
+            }
+
+         }
+
+      }
+
+      return false;
+   }
+
+//   public Pose3D getLatestResult()
+//   {
+//
+//      if (result != null && result.isValid())
+//      {
+//         Pose3D pose3d = result.getBotpose();
+//         return pose3d;
+//      }
+//      else
+//      {
+//         return null;
+//      }
+//   }
 
 
    /////////////////////////////////
    ///  Commands Functions
    /////////////////////////////////
 
-
-
-
-
+   Command startLimelight = instant(this::start);
+   Command isRightSideRedUp = instant(this::isRightSideUp);
+   Command isLeftSideRedUp = instant(this::isLeftSideUp);
 }
