@@ -62,8 +62,10 @@ public class V1First extends OpMode {
     private final Pose shootPose =
         poseFactory.of(51, 17.75, 270);
 
-    private final Pose parkPose =
-        poseFactory.of(72, 24, 90);
+    private final Pose intake = poseFactory.of(5.0664, 11.6385, 190);
+    private final Pose intakeControl1 = poseFactory.of(43.7845, 9.194, 0);
+    private final Pose park = poseFactory.of(11.2487, 98.7113, 270);
+    private final Pose parkControl1 = poseFactory.of(8.5918, 36.9105, 0);
 
     // =====================================
     // INITIALIZATION
@@ -164,12 +166,17 @@ public class V1First extends OpMode {
             .linear(startPose, shootPose);
     }
 
-    private Path shootToPark() {
-
-        return line(shootPose, parkPose)
-            .linear(shootPose, parkPose);
+    public Path intake() {
+        return curve(shootPose, intakeControl1, intake).constant(intake);
+    }
+    public Path park() {
+        return curve(shootPose, parkControl1, park).constant(park);
     }
 
+
+    public Path intakeToShoot() {
+    return line(intake, shootPose).linear(intake, shootPose);
+}
     // =====================================
     // AUTONOMOUS COMMANDS
     // =====================================
@@ -179,19 +186,35 @@ public class V1First extends OpMode {
         return sequential(
 
             m_flywheel.setVelocityCommand,
+
             // Drive to shooting position
             follow(follower, startToShoot()),
 
             // Wait for shooter readiness
-             waitUntil(() -> m_flywheel.isFlywheelReady()),
+            waitUntil(() -> m_flywheel.isFlywheelReady()),
+
+            // Shoot Pollen
+            m_pollenServo.shootPollenCommand,
+          waitMs(6000),
+
+            // Close Pollen
+            m_pollenServo.closePollenCommand,
+
+            m_intake.startIntakeCommand,
+
+            follow(follower,intake()),
+            waitMs(3000),
+            follow(follower,intakeToShoot()),
 
             // Shoot Pollen
             m_pollenServo.shootPollenCommand,
             waitMs(6000),
 
             // Close Pollen
-            m_pollenServo.closePollenCommand
+            m_pollenServo.closePollenCommand,
 
+            m_intake.stopIntakeCommand,
+            follow(follower,park())
             // Drive to parking position
             //follow(follower, shootToPark())
 

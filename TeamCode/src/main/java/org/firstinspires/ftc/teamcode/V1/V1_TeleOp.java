@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.V1;
 
 import com.pedropathing.follower.Follower;
+import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -101,6 +102,17 @@ public class V1_TeleOp extends OpMode {
         }
 
         //telemetry.addData("intakePower", m_intake.getPower());
+
+        if (gamepad1.backWasPressed())
+        {
+            Pose resetPos = new Pose(7,7,90.0);
+            m_follower.setPose(resetPos);
+        }
+
+        if (gamepad1.dpadUpWasPressed())
+        {
+            Pose currentPos = m_follower.pose();
+        }
 
 
         m_follower.manual(
