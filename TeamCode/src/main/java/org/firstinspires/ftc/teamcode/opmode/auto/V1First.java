@@ -21,6 +21,7 @@ import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import static com.pedropathing.ivy.commands.Commands.*;
 
+import org.firstinspires.ftc.teamcode.V1.V1_TeleOp;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.Flywheel;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeHW;
@@ -45,7 +46,7 @@ public class V1First extends OpMode {
 
     NectarTriggerHW m_nectarServo;
 
-    //LimelightHW m_limelight3A;
+    LimelightHW m_limelight3A;
 
     TelemetryManager panels;
 
@@ -85,7 +86,7 @@ public class V1First extends OpMode {
         m_pollenServo = new PollenTriggerHW(this, "pollenServo");
         m_nectarServo = new NectarTriggerHW(this, "nectarServo");
 
-        //m_limelight3A = new LimelightHW(this, "limelight");
+        m_limelight3A = new LimelightHW(this, "limelight");
 
         panels = PanelsTelemetry.INSTANCE.getTelemetry();
 
@@ -149,6 +150,8 @@ public class V1First extends OpMode {
     @Override
     public void stop() {
 
+        blackboard.put(V1_TeleOp.BlackboardKeys.START_POSITION,follower.pose());
+
         // Stop Pedro
         follower.stop();
 
@@ -181,6 +184,35 @@ public class V1First extends OpMode {
     // AUTONOMOUS COMMANDS
     // =====================================
 
+
+
+//    Command targetVisibleOpenFireCommand = sequential(
+//
+//        // Shoot Pollen
+//        m_pollenServo.shootPollenCommand,
+//        waitMs(6000),
+//
+//        // Close Pollen
+//        m_pollenServo.closePollenCommand,
+//
+//        m_intake.stopIntakeCommand,
+//        follow(follower,park())
+//
+//    );
+//
+//    Command targetNotVisibleRunAwayCommand = sequential(
+//
+//        m_intake.stopIntakeCommand,
+//        follow(follower,park())
+//
+//    );
+////
+//    Command lookHiveRaisedCommand = conditional(
+//        () -> m_limelight3A.isRedTagVisable(),
+//        targetNotVisibleRunAwayCommand,
+//        targetNotVisibleRunAwayCommand
+//    );
+
     private Command autoRoutine() {
 
         return sequential(
@@ -204,17 +236,20 @@ public class V1First extends OpMode {
 
             follow(follower,intake()),
             waitMs(3000),
-            follow(follower,intakeToShoot()),
+            follow(follower,intakeToShoot())
 
+            //lookHiveRaisedCommand
             // Shoot Pollen
-            m_pollenServo.shootPollenCommand,
-            waitMs(6000),
+//            m_pollenServo.shootPollenCommand,
+//            waitMs(6000),
+//
+//            // Close Pollen
+//            m_pollenServo.closePollenCommand,
+//
+//            m_intake.stopIntakeCommand,
+//            follow(follower,park()),
 
-            // Close Pollen
-            m_pollenServo.closePollenCommand,
 
-            m_intake.stopIntakeCommand,
-            follow(follower,park())
             // Drive to parking position
             //follow(follower, shootToPark())
 
@@ -264,5 +299,8 @@ public class V1First extends OpMode {
 
         panels.update(telemetry);
     }
+
+
+
 }
 

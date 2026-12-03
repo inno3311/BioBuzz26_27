@@ -22,6 +22,8 @@ public class LimelightHW
    //
    private Limelight3A m_limelight3A;
 
+   private boolean m_isFound;
+
 
    /**
     * Constructor
@@ -57,11 +59,13 @@ public class LimelightHW
       m_limelight3A.start();
    }
 
-   LLResult result = m_limelight3A.getLatestResult();
+
 
    //Checks if the left side of the Red Alliance HIVE (looking from Red Alliance toward HIVES)
    public boolean isLeftSideUp()
    {
+      LLResult result = m_limelight3A.getLatestResult();
+
       if (result != null && result.isValid())
       {
 
@@ -69,19 +73,7 @@ public class LimelightHW
          {
             int tagID = fiducial.getFiducialId();
 
-            if (tagID == 30)
-            {
-               return true;
-            }
-            else if (tagID == 31)
-            {
-               return true;
-            }
-            else if (tagID == 32)
-            {
-               return true;
-            }
-            else if (tagID == 33)
+            if (tagID >= 30 && tagID <= 33)
             {
                return true;
             }
@@ -100,6 +92,8 @@ public class LimelightHW
    //Checks if the right side of the Red Alliance HIVE (looking from Red Alliance toward HIVES)
    public boolean isRightSideUp()
    {
+      LLResult result = m_limelight3A.getLatestResult();
+
       if (result != null && result.isValid())
       {
 
@@ -107,25 +101,9 @@ public class LimelightHW
          {
             int tagID = fiducial.getFiducialId();
 
-            if (tagID == 34)
+            if (tagID >= 34 && tagID <= 37)
             {
                return true;
-            }
-            else if (tagID == 35)
-            {
-               return true;
-            }
-            else if (tagID == 36)
-            {
-               return true;
-            }
-            else if (tagID == 37)
-            {
-               return true;
-            }
-            else
-            {
-               return false;
             }
 
          }
@@ -135,19 +113,67 @@ public class LimelightHW
       return false;
    }
 
-//   public Pose3D getLatestResult()
-//   {
+   public boolean isRedTagVisable()
+   {
+      LLResult result = m_limelight3A.getLatestResult();
+
+      if (result != null && result.isValid())
+      {
+
+         for (LLResultTypes.FiducialResult fiducial : result.getFiducialResults())
+         {
+            int tagID = fiducial.getFiducialId();
+
+            if (tagID >= 30 && tagID <= 37)
+            {
+               return true;
+            }
+
+         }
+
+      }
+
+      return false;
+   }
+
+
+//   public boolean isBlueTagVisable()
+//      {
+//         if (result != null && result.isValid())
+//         {
 //
-//      if (result != null && result.isValid())
-//      {
-//         Pose3D pose3d = result.getBotpose();
-//         return pose3d;
+//            for (LLResultTypes.FiducialResult fiducial : result.getFiducialResults())
+//            {
+//               int tagID = fiducial.getFiducialId();
+//
+//               if (tagID >= 38 && tagID <= 45)
+//               {
+//                  return true;
+//               }
+//
+//            }
+//
+//         }
+//
+//         return false;
 //      }
-//      else
-//      {
-//         return null;
-//      }
-//   }
+
+
+
+   public Pose3D getLatestResult()
+   {
+      LLResult result = m_limelight3A.getLatestResult();
+
+      if (result != null && result.isValid())
+      {
+         Pose3D pose3d = result.getBotpose();
+         return pose3d;
+      }
+      else
+      {
+         return null;
+      }
+   }
 
 
    /////////////////////////////////
@@ -157,4 +183,5 @@ public class LimelightHW
    Command startLimelight = instant(this::start);
    Command isRightSideRedUp = instant(this::isRightSideUp);
    Command isLeftSideRedUp = instant(this::isLeftSideUp);
+   Command isRadTagVisible = instant(this::isRedTagVisable);
 }

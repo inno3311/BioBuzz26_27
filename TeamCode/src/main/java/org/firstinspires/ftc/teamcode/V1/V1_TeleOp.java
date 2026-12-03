@@ -1,7 +1,15 @@
 package org.firstinspires.ftc.teamcode.V1;
 
+import static com.pedropathing.api.Paths.line;
+import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+
 import com.pedropathing.follower.Follower;
+import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
+import com.pedropathing.api.PoseFactory;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -19,7 +27,24 @@ import com.bylazar.telemetry.TelemetryManager;
 @TeleOp(name = "V1_TeleOp")
 public class V1_TeleOp extends OpMode {
 
+    public static final class BlackboardKeys {
 
+        public static final String ALLIANCE_KEY = "alliance";
+        public static final String START_POSITION = "startPosition";
+
+        private BlackboardKeys() {}
+    }
+
+    public enum AllianceColor {
+        RED,
+        BLUE,
+        UNKNOWN
+    }
+
+    //Used to indicate which team color you are on.
+    public AllianceColor m_AllianceColor = V1_TeleOp.AllianceColor.UNKNOWN;
+
+    public Pose m_startingPos;
 
     private DriveBaseHW m_driveBase;
 
@@ -36,7 +61,12 @@ public class V1_TeleOp extends OpMode {
     //LimelightHW m_limelight3A;
     TelemetryManager panels;
 
+    private final PoseFactory poseFactory = PoseFactory.degrees();
 
+    private final Pose shootPose =
+        poseFactory.of(51, 17.75, 270);
+
+    private boolean m_isAutoMode = false;
 
     @Override
     public void init() {
@@ -52,6 +82,12 @@ public class V1_TeleOp extends OpMode {
         //m_limelight3A = new LimelightHW(this, "limelight");
 
         panels = PanelsTelemetry.INSTANCE.getTelemetry();
+
+        if (blackboard.containsKey(BlackboardKeys.START_POSITION)){
+            m_startingPos = (Pose) blackboard.get(BlackboardKeys.START_POSITION);
+            telemetry.log().add("Blackboard loaded Pose: ", m_startingPos.toString());
+            m_follower.setPose(m_startingPos);
+        }
     }
 
     @Override
@@ -60,6 +96,17 @@ public class V1_TeleOp extends OpMode {
 
         telemetry.update();
     }
+
+    public Command driveTo(Pose destination) {
+
+        Pose start = m_follower.pose();
+
+        Path path = line(start, destination)
+            .linear(start, destination);
+
+        return follow(m_follower, path);
+    }
+
 
     @Override
     public void loop()
@@ -115,13 +162,21 @@ public class V1_TeleOp extends OpMode {
         }
 
 
-        m_follower.manual(
-            -gamepad1.left_stick_y,
-            -gamepad1.left_stick_x,
-            -gamepad1.right_stick_x
-        );
+        if (m_isAutoMode) {
+
+        }
+        else
+        {
+
+            m_follower.manual(
+                -gamepad1.left_stick_y,
+                -gamepad1.left_stick_x,
+                -gamepad1.right_stick_x
+            );
+        }
 
         m_follower.update();
+        Scheduler.execute();
 
         //telemetry.update();
 
@@ -173,6 +228,18 @@ public class V1_TeleOp extends OpMode {
         }
 
 
+        if (gamepad1.dpadRightWasPressed()) {
+            schedule(driveTo(shootPose));
+            driveTo(shootPose);
+            m_isAutoMode = true;
+        }
+
+
+        if (gamepad1.dpadDownWasPressed()) {
+            m_isAutoMode = false;
+        }
+
+
         telemetry.addData(
             "Actual Vel", m_flywheel.getCurrentVelocity()
         );
@@ -183,10 +250,22 @@ public class V1_TeleOp extends OpMode {
             "Velocity Error", m_flywheel.getError()
         );
 
+        Pose currentPose = m_follower.pose();
+
+        telemetry.addData("X", currentPose.x());
+        telemetry.addData("Y", currentPose.y());
+
+        telemetry.addData(
+            "Heading",
+            Math.toDegrees(currentPose.heading())
+        );
+
         //telemetry.update();
 
-        telemetry.addData("CurPos Pollen trigger", m_pollenServo.getCurrentPos());
-        telemetry.addData("CurPos Nectar trigger", m_nectarServo.getCurrentPos());
+        //telemetry.addData("CurPos Pollen trigger", m_pollenServo.getCurrentPos());
+        //telemetry.addData("CurPos Nectar trigger", m_nectarServo.getCurrentPos());
+
+        telemetry.addData("currentVoltage", m_flywheel.getVoltage());
 
         panels.addData("Cur vel", m_flywheel.getCurrentVelocity());
         panels.addData("Set vel", m_flywheel.getTargetVelocity());

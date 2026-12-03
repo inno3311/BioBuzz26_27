@@ -11,6 +11,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.Range;
 
 import com.bylazar.configurables.annotations.Configurable;
@@ -19,6 +20,8 @@ import com.bylazar.configurables.annotations.Sorter;
 public class Flywheel {
 
     private final DcMotorEx motor;
+
+    private VoltageSensor controlHubVoltage;
 
     // PIDF tuning values - starting points, not final tuned values
 //    private double p = 10.0;
@@ -54,6 +57,8 @@ public class Flywheel {
 
         motor.setDirection(DcMotorSimple.Direction.REVERSE);
         applyPIDF();
+
+        controlHubVoltage = hardwareMap.get(VoltageSensor.class, "Control Hub");
     }
 
     // Set target speed in encoder ticks per second
@@ -106,11 +111,11 @@ public class Flywheel {
     }
 
     public void increaseVelocity() {
-        Flywheel.FlyWheelConfigurables.setVel += 50;
+        Flywheel.FlyWheelConfigurables.setVel += 25;
     }
 
     public void decreaseVelocity() {
-        Flywheel.FlyWheelConfigurables.setVel -= 50;
+        Flywheel.FlyWheelConfigurables.setVel -= 25;
     }
 
     public boolean isFlywheelReady() {
@@ -134,6 +139,11 @@ public class Flywheel {
     public double getTargetRPM() {
         return Flywheel.FlyWheelConfigurables.setVel * 60.0
             / motor.getMotorType().getTicksPerRev();
+    }
+
+    public double getVoltage() {
+        double currentVoltage = controlHubVoltage.getVoltage();
+        return currentVoltage;
     }
 
 //    public void setPIDP(double p) {
