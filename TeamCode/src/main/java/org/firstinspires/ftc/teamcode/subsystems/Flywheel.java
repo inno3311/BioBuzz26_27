@@ -23,6 +23,8 @@ public class Flywheel {
 
     private VoltageSensor controlHubVoltage;
 
+    private double TunedVoltage;
+
     // PIDF tuning values - starting points, not final tuned values
 //    private double p = 10.0;
 //    private double i = 0.0;
@@ -46,7 +48,6 @@ public class Flywheel {
         public static double setVel = 1400;
     }
 
-    //private double targetVelocity = 0.0;
 
     public Flywheel(HardwareMap hardwareMap, String motorName) {
         motor = hardwareMap.get(DcMotorEx.class, motorName);
@@ -111,12 +112,20 @@ public class Flywheel {
     }
 
     public void increaseVelocity() {
-        Flywheel.FlyWheelConfigurables.setVel += 25;
+        Flywheel.FlyWheelConfigurables.setVel += 20;
     }
 
     public void decreaseVelocity() {
-        Flywheel.FlyWheelConfigurables.setVel -= 25;
+        Flywheel.FlyWheelConfigurables.setVel -= 20;
     }
+
+//    public void setPollenVelocity() {
+//        Flywheel.FlyWheelConfigurables.setVel = 1400;
+//    }
+//
+//    public void setNectarVelocity() {
+//        Flywheel.FlyWheelConfigurables.setVel = 1500;
+//    }
 
     public boolean isFlywheelReady() {
         double targetVelocity = getTargetVelocity();
@@ -131,6 +140,7 @@ public class Flywheel {
             return false;
         }
     }
+
     public double getRPM() {
         return motor.getVelocity() * 60.0
             / motor.getMotorType().getTicksPerRev();

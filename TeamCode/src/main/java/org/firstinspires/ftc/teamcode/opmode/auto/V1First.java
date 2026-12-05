@@ -23,6 +23,7 @@ import static com.pedropathing.ivy.commands.Commands.*;
 
 import org.firstinspires.ftc.teamcode.V1.V1_TeleOp;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.subsystems.DistanceSensorSS;
 import org.firstinspires.ftc.teamcode.subsystems.Flywheel;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeHW;
 import org.firstinspires.ftc.teamcode.subsystems.LimelightHW;
@@ -48,6 +49,8 @@ public class V1First extends OpMode {
 
     LimelightHW m_limelight3A;
 
+    DistanceSensorSS m_distanceSensor;
+
     TelemetryManager panels;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
@@ -68,6 +71,8 @@ public class V1First extends OpMode {
     private final Pose park = poseFactory.of(11.2487, 98.7113, 270);
     private final Pose parkControl1 = poseFactory.of(8.5918, 36.9105, 0);
 
+    public final boolean m_isRed = true;
+
     // =====================================
     // INITIALIZATION
     // =====================================
@@ -86,7 +91,9 @@ public class V1First extends OpMode {
         m_pollenServo = new PollenTriggerHW(this, "pollenServo");
         m_nectarServo = new NectarTriggerHW(this, "nectarServo");
 
-        m_limelight3A = new LimelightHW(this, "limelight");
+        m_limelight3A = new LimelightHW(this, "limelight",m_isRed);
+
+        m_distanceSensor = new DistanceSensorSS(this, "distancesensor");
 
         panels = PanelsTelemetry.INSTANCE.getTelemetry();
 
@@ -186,32 +193,38 @@ public class V1First extends OpMode {
 
 
 
-//    Command targetVisibleOpenFireCommand = sequential(
-//
-//        // Shoot Pollen
-//        m_pollenServo.shootPollenCommand,
-//        waitMs(6000),
-//
-//        // Close Pollen
-//        m_pollenServo.closePollenCommand,
-//
-//        m_intake.stopIntakeCommand,
-//        follow(follower,park())
-//
-//    );
-//
-//    Command targetNotVisibleRunAwayCommand = sequential(
-//
-//        m_intake.stopIntakeCommand,
-//        follow(follower,park())
-//
-//    );
-////
-//    Command lookHiveRaisedCommand = conditional(
-//        () -> m_limelight3A.isRedTagVisable(),
-//        targetNotVisibleRunAwayCommand,
-//        targetNotVisibleRunAwayCommand
-//    );
+    public Command targetVisibleOpenFireCommand() {
+
+        return sequential(
+
+        // Shoot Pollen
+        m_pollenServo.shootPollenCommand,
+        waitMs(6000),
+
+        // Close Pollen
+        m_pollenServo.closePollenCommand,
+
+        m_intake.stopIntakeCommand,
+        follow(follower,park())
+        );
+    }
+
+    public Command targetNotVisibleRunAwayCommand()
+    {
+        return sequential(
+
+            m_intake.stopIntakeCommand,
+            follow(follower, park())
+        );
+    }
+
+    public Command lookHiveRaisedCommand() {
+      return conditional(
+        () -> m_limelight3A.isHiveRaised(),
+        targetVisibleOpenFireCommand(),
+        targetNotVisibleRunAwayCommand()
+    );
+    }
 
     private Command autoRoutine() {
 
@@ -236,9 +249,9 @@ public class V1First extends OpMode {
 
             follow(follower,intake()),
             waitMs(3000),
-            follow(follower,intakeToShoot())
+            follow(follower,intakeToShoot()),
 
-            //lookHiveRaisedCommand
+            lookHiveRaisedCommand()
             // Shoot Pollen
 //            m_pollenServo.shootPollenCommand,
 //            waitMs(6000),
@@ -262,6 +275,22 @@ public class V1First extends OpMode {
 
     private void updateTelemetry() {
 
+        telemetry.addData("Distance", m_distanceSensor.getDistance());
+
+        telemetry.addData(
+            "Actual Vel", m_flywheel.getCurrentVelocity()
+        );
+        telemetry.addData(
+            "Target Vel", m_flywheel.getTargetVelocity()
+        );
+        telemetry.addData(
+            "Velocity Error", m_flywheel.getError()
+        );
+
+
+        telemetry.addLine("-------------------");
+
+
         Pose currentPose = follower.pose();
 
         telemetry.addData("X", currentPose.x());
@@ -279,16 +308,6 @@ public class V1First extends OpMode {
         telemetry.addData(
             "Path Completion",
             follower.completion()
-        );
-
-        telemetry.addData(
-            "Target Vel", m_flywheel.getTargetVelocity()
-        );
-        telemetry.addData(
-            "Actual Vel", m_flywheel.getCurrentVelocity()
-        );
-        telemetry.addData(
-            "Velocity Error", m_flywheel.getError()
         );
 
         telemetry.update();

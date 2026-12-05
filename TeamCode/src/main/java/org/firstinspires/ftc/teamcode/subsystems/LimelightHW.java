@@ -24,17 +24,20 @@ public class LimelightHW
 
    private boolean m_isFound;
 
+   private boolean m_isRed;
+
 
    /**
     * Constructor
     * @param opMode Robot OpMode object
     * @param name Name of the Mapped hardware device
     */
-   public LimelightHW(OpMode opMode, String name)
+   public LimelightHW(OpMode opMode, String name, boolean isRed)
    {
       //super(opMode);
       this.m_name = name;
       this.m_OpMode = opMode;
+      this.m_isRed = isRed;
       init();
    }
 
@@ -73,13 +76,21 @@ public class LimelightHW
          {
             int tagID = fiducial.getFiducialId();
 
-            if (tagID >= 30 && tagID <= 33)
+            if(m_isRed)
             {
-               return true;
+               if (tagID >= 30 && tagID <= 33)
+               {
+                  return true;
+               }
+
             }
             else
             {
-               return false;
+               if (tagID >= 38 && tagID <= 41)
+               {
+                  return true;
+               }
+
             }
 
          }
@@ -101,9 +112,21 @@ public class LimelightHW
          {
             int tagID = fiducial.getFiducialId();
 
-            if (tagID >= 34 && tagID <= 37)
+            if (m_isRed)
             {
-               return true;
+               if (tagID >= 34 && tagID <= 37)
+               {
+                  return true;
+               }
+
+            }
+            else
+            {
+               if (tagID >= 42 && tagID <= 45)
+               {
+                  return true;
+               }
+
             }
 
          }
@@ -113,7 +136,7 @@ public class LimelightHW
       return false;
    }
 
-   public boolean isRedTagVisable()
+   public boolean isRedTagVisible()
    {
       LLResult result = m_limelight3A.getLatestResult();
 
@@ -137,27 +160,44 @@ public class LimelightHW
    }
 
 
-//   public boolean isBlueTagVisable()
-//      {
-//         if (result != null && result.isValid())
-//         {
-//
-//            for (LLResultTypes.FiducialResult fiducial : result.getFiducialResults())
-//            {
-//               int tagID = fiducial.getFiducialId();
-//
-//               if (tagID >= 38 && tagID <= 45)
-//               {
-//                  return true;
-//               }
-//
-//            }
-//
-//         }
-//
-//         return false;
-//      }
+   public boolean isBlueTagVisible()
+      {
+         LLResult result = m_limelight3A.getLatestResult();
 
+         if (result != null && result.isValid())
+         {
+
+            for (LLResultTypes.FiducialResult fiducial : result.getFiducialResults())
+            {
+               int tagID = fiducial.getFiducialId();
+
+               if (tagID >= 38 && tagID <= 45)
+               {
+                  return true;
+               }
+
+            }
+
+         }
+
+         return false;
+      }
+
+
+   public boolean isHiveRaised() {
+
+      if (m_isRed)
+      {
+         return isRedTagVisible();
+      }
+      else
+      {
+         return isBlueTagVisible();
+      }
+
+
+
+   }
 
 
    public Pose3D getLatestResult()
@@ -180,8 +220,10 @@ public class LimelightHW
    ///  Commands Functions
    /////////////////////////////////
 
-   Command startLimelight = instant(this::start);
-   Command isRightSideRedUp = instant(this::isRightSideUp);
-   Command isLeftSideRedUp = instant(this::isLeftSideUp);
-   Command isRadTagVisible = instant(this::isRedTagVisable);
+   Command startLimelightCommand = instant(this::start);
+   Command isRightSideRedUpCommand = instant(this::isRightSideUp);
+   Command isLeftSideRedUpCommand = instant(this::isLeftSideUp);
+   Command isRedTagVisibleCommand = instant(this::isRedTagVisible);
+   Command isBlueTagVisibleCommand = instant(this::isBlueTagVisible);
+   Command isHiveRaisedCommand = instant(this::isHiveRaised);
 }

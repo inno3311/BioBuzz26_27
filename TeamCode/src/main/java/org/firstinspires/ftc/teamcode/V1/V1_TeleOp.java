@@ -58,13 +58,27 @@ public class V1_TeleOp extends OpMode {
 
     NectarTriggerHW m_nectarServo;
 
-    //LimelightHW m_limelight3A;
+    LimelightHW m_limelight3A;
     TelemetryManager panels;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose shootPose =
+    private final Pose rightPollenShootPose =
         poseFactory.of(51, 17.75, 270);
+
+    private final Pose leftPollenShootPose =
+        poseFactory.of(56.75, 123.5, 90);
+
+    private final Pose rightNectarShootPose =
+        poseFactory.of(54, 20.75, 270);
+
+    private final Pose leftNectarShootPose =
+        poseFactory.of(50.75, 120.5, 90);
+
+    private Pose currentRightShootPos = rightPollenShootPose;
+    private Pose currentLeftShootPos = leftPollenShootPose;
+
+
 
     private boolean m_isAutoMode = false;
 
@@ -79,7 +93,7 @@ public class V1_TeleOp extends OpMode {
         m_pollenServo = new PollenTriggerHW(this, "pollenServo");
         m_nectarServo = new NectarTriggerHW(this, "nectarServo");
 
-        //m_limelight3A = new LimelightHW(this, "limelight");
+        m_limelight3A = new LimelightHW(this, "limelight",true);  //TODO fix this!
 
         panels = PanelsTelemetry.INSTANCE.getTelemetry();
 
@@ -152,7 +166,7 @@ public class V1_TeleOp extends OpMode {
 
         if (gamepad1.backWasPressed())
         {
-            Pose resetPos = new Pose(7,7,90.0);
+            Pose resetPos = poseFactory.of(4.5,9.5,270);
             m_follower.setPose(resetPos);
         }
 
@@ -163,11 +177,10 @@ public class V1_TeleOp extends OpMode {
 
 
         if (m_isAutoMode) {
-
+            //nothing here
         }
         else
         {
-
             m_follower.manual(
                 -gamepad1.left_stick_y,
                 -gamepad1.left_stick_x,
@@ -227,10 +240,29 @@ public class V1_TeleOp extends OpMode {
             m_nectarServo.close();
         }
 
+        //Sets the shooting positions (left and right) for Pollen
+        if (gamepad1.right_bumper || gamepad2.right_bumper) {
+            currentRightShootPos = rightPollenShootPose;
+            currentLeftShootPos = leftPollenShootPose;
+        }
 
+        //Sets the shooting positions (left and right) for Nectar
+        if (gamepad1.left_bumper || gamepad2.left_bumper) {
+            currentRightShootPos = rightNectarShootPose;
+            currentLeftShootPos = leftNectarShootPose;
+        }
+
+        //Goes to right shooting position
         if (gamepad1.dpadRightWasPressed()) {
-            schedule(driveTo(shootPose));
-            driveTo(shootPose);
+            schedule(driveTo(currentRightShootPos));
+            driveTo(currentRightShootPos);
+            m_isAutoMode = true;
+        }
+
+        //Goes to left shooting position
+        if (gamepad1.dpadLeftWasPressed()) {
+            schedule(driveTo( currentLeftShootPos));
+            driveTo(currentLeftShootPos);
             m_isAutoMode = true;
         }
 
@@ -240,15 +272,15 @@ public class V1_TeleOp extends OpMode {
         }
 
 
-        telemetry.addData(
-            "Actual Vel", m_flywheel.getCurrentVelocity()
-        );
-        telemetry.addData(
-            "Target Vel", m_flywheel.getTargetVelocity()
-        );
-        telemetry.addData(
-            "Velocity Error", m_flywheel.getError()
-        );
+        telemetry.addData("Actual Vel", m_flywheel.getCurrentVelocity());
+
+        telemetry.addData("Target Vel", m_flywheel.getTargetVelocity());
+
+        telemetry.addData("Velocity Error", m_flywheel.getError());
+
+
+        telemetry.addLine("-------------------");
+
 
         Pose currentPose = m_follower.pose();
 
@@ -265,15 +297,18 @@ public class V1_TeleOp extends OpMode {
         //telemetry.addData("CurPos Pollen trigger", m_pollenServo.getCurrentPos());
         //telemetry.addData("CurPos Nectar trigger", m_nectarServo.getCurrentPos());
 
-        telemetry.addData("currentVoltage", m_flywheel.getVoltage());
+        //telemetry.addData("currentVoltage", m_flywheel.getVoltage());
 
         panels.addData("Cur vel", m_flywheel.getCurrentVelocity());
         panels.addData("Set vel", m_flywheel.getTargetVelocity());
         panels.addData("0", 0);
 
+        panels.update(telemetry);
+
 //        telemetry.addData("Left Side Up", m_limelight3A.isLeftSideUp());
 //        telemetry.addData("Right Side Up", m_limelight3A.isRightSideUp());
 
-        panels.update(telemetry);
+//        telemetry.addData("isRedTagVisible", m_limelight3A.isRedTagVisible());
+
     }
 }

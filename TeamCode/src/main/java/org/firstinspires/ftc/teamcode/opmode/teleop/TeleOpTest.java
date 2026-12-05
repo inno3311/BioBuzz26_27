@@ -30,7 +30,7 @@ public class TeleOpTest extends OpMode {
     public void init() {
         m_follower = Constants.create(hardwareMap);
 
-        m_distanceSensor = new DistanceSensorSS((this));
+        m_distanceSensor = new DistanceSensorSS(this, "distancesensor");
         //m_flywheel = new FlywheelHW(this, "flywheel");
 
 //        TelemetryManager panelsTelemetry =

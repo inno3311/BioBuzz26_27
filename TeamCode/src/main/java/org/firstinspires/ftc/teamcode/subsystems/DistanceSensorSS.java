@@ -15,7 +15,7 @@ public class DistanceSensorSS
     private OpMode m_opMode;
 
     double m_currentDistance;
-    public DistanceSensorSS(OpMode opMode) {
+    public DistanceSensorSS(OpMode opMode, String name) {
         m_distanceSensor = opMode.hardwareMap.get(DistanceSensor.class, "distancesensor");
         m_opMode = opMode;
     }

@@ -61,7 +61,7 @@ public class SmartPark extends LinearOpMode {
         follower.setPose(start);
         follower.update();
 
-        m_sensor = new DistanceSensorSS(this);
+        m_sensor = new DistanceSensorSS(this, "distancesensor");
 
         telemetry.log().add("waitForStart");
 
