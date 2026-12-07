@@ -23,7 +23,7 @@ public class Flywheel {
 
     private VoltageSensor controlHubVoltage;
 
-    private double TunedVoltage;
+    private double lastVoltage = 0.0;
 
     // PIDF tuning values - starting points, not final tuned values
 //    private double p = 10.0;
@@ -43,24 +43,39 @@ public class Flywheel {
         public static double d = 0.0;
 
         @Sorter(sort = 3)
-        public static double f = 17.0;
+        public static double f = 15.7;
 
-        public static double setVel = 1400;
+        public static double setVel = 1340;
+
+        // New: Voltage at which we tuned the flywheel
+        @Sorter(sort = 4)
+        public static double nominalVoltage = 12.61;
+
+        // NEW: Enable/disable automatic voltage compensation
+        @Sorter(sort = 5)
+        public static boolean voltageCompensationEnabled = true;
     }
 
 
     public Flywheel(HardwareMap hardwareMap, String motorName) {
         motor = hardwareMap.get(DcMotorEx.class, motorName);
-
         motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-
         motor.setDirection(DcMotorSimple.Direction.REVERSE);
-        applyPIDF();
 
         controlHubVoltage = hardwareMap.get(VoltageSensor.class, "Control Hub");
+
+        applyPIDF();
+
+
     }
+
+    public double getPower() {
+       return motor.getPower();
+    }
+
+
 
     // Set target speed in encoder ticks per second
     public void setVelocity(double ticksPerSecond) {
@@ -68,6 +83,8 @@ public class Flywheel {
         motor.setVelocity(Flywheel.FlyWheelConfigurables.setVel);
     }
 
+
+    //Sets the velocity, and also starts the motor (Example: set to 1000, starts the motor to get there)
     public void setVelocity() {
         motor.setVelocity(Flywheel.FlyWheelConfigurables.setVel);
     }
@@ -91,12 +108,68 @@ public class Flywheel {
         applyPIDF();
     }
 
+    //Calculates the voltage compensation values
+
+    public double getCompensatedF() {
+
+        double baseF = FlyWheelConfigurables.f;
+
+        if (!FlyWheelConfigurables.voltageCompensationEnabled) {
+            return baseF;
+        }
+
+        double currentVoltage = getVoltage();
+
+        if (currentVoltage <= 1.0) {
+            return baseF;
+        }
+
+        // Compensate F for battery voltage
+        return baseF * (FlyWheelConfigurables.nominalVoltage / currentVoltage);
+
+    }
+
+
+    // Modified: Apply compensated F value instead of baseF
     public void applyPIDF() {
+
+        double compensatedF = getCompensatedF();
+
         motor.setPIDFCoefficients(
             DcMotor.RunMode.RUN_USING_ENCODER,
-            new PIDFCoefficients(FlyWheelConfigurables.p, FlyWheelConfigurables.i, FlyWheelConfigurables.d, FlyWheelConfigurables.f)
+            new PIDFCoefficients(
+                FlyWheelConfigurables.p,
+                FlyWheelConfigurables.i,
+                FlyWheelConfigurables.d,
+                compensatedF
+            )
         );
+
+        //Remembers last voltage
+        lastVoltage = getVoltage();
     }
+
+
+    // NEW: Periodically update F when battery voltage changes
+    public void updateVoltageCompensation() {
+
+        if (!FlyWheelConfigurables.voltageCompensationEnabled) {
+            return;
+        }
+
+        double currentVoltage = getVoltage();
+
+        if (currentVoltage <= 1.0) {
+            return;
+        }
+
+        // Only updates if voltage changes by more than 0.1V
+        if (abs(currentVoltage - lastVoltage) > 0.1) {
+            applyPIDF();
+        }
+    }
+
+
 
     public double getTargetVelocity() {
         return Flywheel.FlyWheelConfigurables.setVel;
@@ -106,7 +179,7 @@ public class Flywheel {
         return motor.getVelocity() * -1;
     }
 
-    //Error of motor velocity minus expected velocity. Negative value means flywheel is too slow. Vice versa means too fast.
+    //Error of |motor velocity| minus |expected velocity|. Negative value means flywheel is too slow. Vice versa means too fast.
     public double getError() {
         return abs(motor.getVelocity()) - Flywheel.FlyWheelConfigurables.setVel;
     }
@@ -124,7 +197,7 @@ public class Flywheel {
 //    }
 //
 //    public void setNectarVelocity() {
-//        Flywheel.FlyWheelConfigurables.setVel = 1500;
+//        Flywheel.FlyWheelConfigurables.setVel = 1480;
 //    }
 
     public boolean isFlywheelReady() {
@@ -154,6 +227,11 @@ public class Flywheel {
     public double getVoltage() {
         double currentVoltage = controlHubVoltage.getVoltage();
         return currentVoltage;
+    }
+
+    // NEW: Get currently compensated F for telemetry
+    public double getCompensatedFValue() {
+        return getCompensatedF();
     }
 
 //    public void setPIDP(double p) {
@@ -186,7 +264,7 @@ public class Flywheel {
     /////////////////////////////////
     ///  Commands Functions
     /////////////////////////////////
-    public Command setVelocityCommand = instant(this::setVelocity); //Starts flywheel
+    public Command setVelocityCommand = instant(this::setVelocity); //Sets velocity and starts flywheel
     public Command stopFlywheelCommand = instant(this::stop); //Stops flywheel
     public Command increaseFlywheelCommand = instant(this::increaseVelocity); //Increases speed by 50 ticks per second
     public Command decreaseFlywheelCommand = instant(this::decreaseVelocity); //Decreases speed by 50 ticks per second

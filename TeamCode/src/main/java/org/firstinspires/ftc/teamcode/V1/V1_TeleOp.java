@@ -194,7 +194,10 @@ public class V1_TeleOp extends OpMode {
         //telemetry.update();
 
 
-        //start and stop flywheel
+        //Will update the voltage values every loop.
+        m_flywheel.updateVoltageCompensation();
+
+        //start and stop flywheel.
         if (gamepad2.a)
         {
             m_flywheel.applyPIDF();
@@ -214,6 +217,7 @@ public class V1_TeleOp extends OpMode {
         {
             m_flywheel.decreaseVelocity();
         }
+
 
 //        if (gamepad1.dpadUpWasPressed())
 //        {
@@ -271,6 +275,7 @@ public class V1_TeleOp extends OpMode {
             m_isAutoMode = false;
         }
 
+        telemetry.addData("Power level", m_flywheel.getPower());
 
         telemetry.addData("Actual Vel", m_flywheel.getCurrentVelocity());
 

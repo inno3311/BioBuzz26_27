@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.opmode.auto;
 
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
+import com.pedropathing.api.Paths;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
@@ -53,6 +54,7 @@ public class V1First extends OpMode {
 
     TelemetryManager panels;
 
+
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     // =====================================
@@ -69,7 +71,15 @@ public class V1First extends OpMode {
     private final Pose intake = poseFactory.of(5.0664, 11.6385, 190);
     private final Pose intakeControl1 = poseFactory.of(43.7845, 9.194, 0);
     private final Pose park = poseFactory.of(11.2487, 98.7113, 270);
-    private final Pose parkControl1 = poseFactory.of(8.5918, 36.9105, 0);
+    private final Pose parkControl1 = poseFactory.of(8.5918, 36.9105, 270);
+
+    private final Pose inlinetoparkControl1 = poseFactory.of(14.3654, 2.0706, 0);
+
+    private final Pose inlinetopark = poseFactory.of(13.7581, 73.0397, 90);
+    private final Pose parkonright = poseFactory.of(8.8438, 122.603, -179.0427);
+    private final Pose parkonrightControl1 = poseFactory.of(52.7294, 91.5199, 270);
+    private final Pose parkonrightControl2 = poseFactory.of(38.0868, 123.4147, 270);
+    private final Pose parkonleft = poseFactory.of(13.7581, 95.0397, 270);
 
     public final boolean m_isRed = true;
 
@@ -187,6 +197,18 @@ public class V1First extends OpMode {
     public Path intakeToShoot() {
     return line(intake, shootPose).linear(intake, shootPose);
 }
+
+    public Path inlinetopark() {
+        return Paths.curve(shootPose, inlinetoparkControl1, inlinetopark).constant(inlinetopark);
+    }
+
+    public Path parkonright() {
+        return Paths.curve(shootPose, parkonrightControl1, parkonrightControl2, parkonright).tangent();
+    }
+
+    public Path parkonleft() {
+        return Paths.line(shootPose, parkonleft).tangent();
+    }
     // =====================================
     // AUTONOMOUS COMMANDS
     // =====================================
@@ -197,15 +219,16 @@ public class V1First extends OpMode {
 
         return sequential(
 
-        // Shoot Pollen
-        m_pollenServo.shootPollenCommand,
-        waitMs(6000),
+            // Shoot Pollen
+            m_pollenServo.shootPollenCommand,
+            waitMs(4000),
 
-        // Close Pollen
-        m_pollenServo.closePollenCommand,
+            // Close Pollen
+            m_pollenServo.closePollenCommand,
 
-        m_intake.stopIntakeCommand,
-        follow(follower,park())
+            m_intake.stopIntakeCommand,
+            follow(follower, inlinetopark()),
+            smartParkCommand()
         );
     }
 
@@ -225,6 +248,13 @@ public class V1First extends OpMode {
         targetNotVisibleRunAwayCommand()
     );
     }
+    public Command smartParkCommand() {
+        return conditional(
+            () -> m_distanceSensor.getSavedValue() < 40,
+            follow(follower, parkonright()),
+            follow(follower, parkonleft())
+        );
+    }
 
     private Command autoRoutine() {
 
@@ -240,7 +270,7 @@ public class V1First extends OpMode {
 
             // Shoot Pollen
             m_pollenServo.shootPollenCommand,
-          waitMs(6000),
+          waitMs(4000),
 
             // Close Pollen
             m_pollenServo.closePollenCommand,
@@ -248,10 +278,12 @@ public class V1First extends OpMode {
             m_intake.startIntakeCommand,
 
             follow(follower,intake()),
-            waitMs(3000),
+            waitMs(2000),
             follow(follower,intakeToShoot()),
 
             lookHiveRaisedCommand()
+
+
             // Shoot Pollen
 //            m_pollenServo.shootPollenCommand,
 //            waitMs(6000),
