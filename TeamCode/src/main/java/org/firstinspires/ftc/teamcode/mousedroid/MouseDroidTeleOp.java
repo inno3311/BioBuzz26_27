@@ -11,7 +11,7 @@ import com.bylazar.telemetry.TelemetryManager;
 //import com.bylazar.configurables.annotations.Configurable;
 //import com.bylazar.configurables.annotations.Sorter;
 
-@TeleOp(name = "MouseDroidTeleOp")
+//@TeleOp(name = "MouseDroidTeleOp")
 public class MouseDroidTeleOp extends OpMode {
 
 

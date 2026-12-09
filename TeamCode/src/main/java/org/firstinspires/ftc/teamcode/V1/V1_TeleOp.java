@@ -14,12 +14,14 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.billbot.DriveBaseHW;
+import org.firstinspires.ftc.teamcode.opmode.auto.V1First;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.Flywheel;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeHW;
 import org.firstinspires.ftc.teamcode.subsystems.LimelightHW;
 import org.firstinspires.ftc.teamcode.subsystems.NectarTriggerHW;
 import org.firstinspires.ftc.teamcode.subsystems.PollenTriggerHW;
+import org.firstinspires.ftc.teamcode.subsystems.ledHW;
 
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
@@ -35,14 +37,12 @@ public class V1_TeleOp extends OpMode {
         private BlackboardKeys() {}
     }
 
-    public enum AllianceColor {
-        RED,
-        BLUE,
-        UNKNOWN
-    }
+    private boolean m_isRed = true;
 
     //Used to indicate which team color you are on.
-    public AllianceColor m_AllianceColor = V1_TeleOp.AllianceColor.UNKNOWN;
+    public V1First.AllianceColor m_AllianceColor = V1First.AllianceColor.UNKNOWN;
+
+    private static final double JOYSTICK_DEADBAND = 0.15;
 
     public Pose m_startingPos;
 
@@ -59,6 +59,8 @@ public class V1_TeleOp extends OpMode {
     NectarTriggerHW m_nectarServo;
 
     LimelightHW m_limelight3A;
+
+    ledHW m_ledHW;
     TelemetryManager panels;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
@@ -85,6 +87,15 @@ public class V1_TeleOp extends OpMode {
     @Override
     public void init() {
 
+        //fetch the stored alliance color.  (In this case it will be unknown)
+        if (blackboard.containsKey(BlackboardKeys.ALLIANCE_KEY))
+        {
+            m_AllianceColor =
+                (V1First.AllianceColor) blackboard.get(BlackboardKeys.ALLIANCE_KEY);
+        }
+        if (m_AllianceColor == V1First.AllianceColor.BLUE)
+            m_isRed = false;
+
         m_follower = Constants.create(hardwareMap);
 
         m_flywheel = new Flywheel(this.hardwareMap, "flywheel");
@@ -93,7 +104,10 @@ public class V1_TeleOp extends OpMode {
         m_pollenServo = new PollenTriggerHW(this, "pollenServo");
         m_nectarServo = new NectarTriggerHW(this, "nectarServo");
 
-        m_limelight3A = new LimelightHW(this, "limelight",true);  //TODO fix this!
+        m_limelight3A = new LimelightHW(this, "limelight",m_isRed);
+
+        m_ledHW = new ledHW(this,"led");
+        m_ledHW.blue();
 
         panels = PanelsTelemetry.INSTANCE.getTelemetry();
 
@@ -174,7 +188,6 @@ public class V1_TeleOp extends OpMode {
         {
             Pose currentPos = m_follower.pose();
         }
-
 
         if (m_isAutoMode) {
             //nothing here
@@ -270,8 +283,13 @@ public class V1_TeleOp extends OpMode {
             m_isAutoMode = true;
         }
 
+        // Check for meaningful joystick input
+        boolean driverInput =
+            Math.abs(gamepad1.left_stick_y) > JOYSTICK_DEADBAND ||
+                Math.abs(gamepad1.left_stick_x) > JOYSTICK_DEADBAND ||
+                Math.abs(gamepad1.right_stick_x) > JOYSTICK_DEADBAND;
 
-        if (gamepad1.dpadDownWasPressed()) {
+        if (gamepad1.dpadDownWasPressed() || driverInput) {
             m_isAutoMode = false;
         }
 

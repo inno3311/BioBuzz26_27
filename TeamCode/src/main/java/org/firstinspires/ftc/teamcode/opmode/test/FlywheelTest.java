@@ -9,7 +9,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Flywheel;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
 
-@TeleOp(name = "Flywheel Test")
+//@TeleOp(name = "Flywheel Test")
 public class FlywheelTest extends LinearOpMode {
 
     TelemetryManager panels;

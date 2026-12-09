@@ -45,7 +45,8 @@ public class Flywheel {
         @Sorter(sort = 3)
         public static double f = 15.7;
 
-        public static double setVel = 1340;
+        //public static double setVel = 1340;
+        public static double setVel = 1400;
 
         // New: Voltage at which we tuned the flywheel
         @Sorter(sort = 4)

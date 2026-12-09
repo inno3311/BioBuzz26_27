@@ -13,7 +13,7 @@ import org.firstinspires.ftc.teamcode.subsystems.IntakeHW;
 
 //import com.bylazar.telemetry.PanelsTelemetry;
 
-@TeleOp(name = "Bill_Bot")
+//@TeleOp(name = "Bill_Bot")
 public class BillBotTeleOp extends OpMode {
 
 

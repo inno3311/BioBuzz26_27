@@ -54,6 +54,28 @@ public class V1First extends OpMode {
 
     TelemetryManager panels;
 
+    public static final class BlackboardKeys {
+
+        public static final String ALLIANCE_KEY = "alliance";
+        public static final String START_POSITION = "startPosition";
+
+        private BlackboardKeys() {}
+    }
+    public enum AllianceColor {
+        RED,
+        BLUE,
+        UNKNOWN
+    }
+
+    private enum InitState {
+        INIT_WAIT_FOR_ALLIANCE,
+        INIT_SELECT_RED,
+        INIT_SELECT_BLUE,
+        INIT_READY
+    }
+
+    public AllianceColor m_AllianceColor = V1First.AllianceColor.UNKNOWN;
+    public InitState initState = InitState.INIT_WAIT_FOR_ALLIANCE;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -61,13 +83,9 @@ public class V1First extends OpMode {
     // AUTONOMOUS POSES
     // =====================================
 
-    private final Pose startPose =
-        poseFactory.of(51, 8.75, 270);
+    private final Pose startPose = poseFactory.of(51, 8.75, 270);
     //poseFactory.of(56, 9, 90);
-
-    private final Pose shootPose =
-        poseFactory.of(51, 17.75, 270);
-
+    private final Pose shootPose = poseFactory.of(51, 17.75, 270);
     private final Pose intake = poseFactory.of(5.0664, 11.6385, 190);
     private final Pose intakeControl1 = poseFactory.of(43.7845, 9.194, 0);
     private final Pose park = poseFactory.of(11.2487, 98.7113, 270);
@@ -75,13 +93,13 @@ public class V1First extends OpMode {
 
     private final Pose inlinetoparkControl1 = poseFactory.of(14.3654, 2.0706, 0);
 
-    private final Pose inlinetopark = poseFactory.of(13.7581, 73.0397, 90);
-    private final Pose parkonright = poseFactory.of(8.8438, 122.603, -179.0427);
-    private final Pose parkonrightControl1 = poseFactory.of(52.7294, 91.5199, 270);
-    private final Pose parkonrightControl2 = poseFactory.of(38.0868, 123.4147, 270);
+    private final Pose inlinetopark = poseFactory.of(10.7581, 60.0397, 270);
+    private final Pose parkonright = poseFactory.of(8.8438, 110.603, 0);
+    private final Pose parkonrightControl1 = poseFactory.of(42.7294, 91.5199, 0);
+    private final Pose parkonrightControl2 = poseFactory.of(30.0868, 123.4147, 0);
     private final Pose parkonleft = poseFactory.of(13.7581, 95.0397, 270);
 
-    public final boolean m_isRed = true;
+    public boolean m_isRed = true;
 
     // =====================================
     // INITIALIZATION
@@ -125,7 +143,59 @@ public class V1First extends OpMode {
 
     @Override
     public void init_loop() {
+        switch (initState) {
 
+            case INIT_WAIT_FOR_ALLIANCE:
+
+                telemetry.addLine("Select Alliance");
+                telemetry.addLine("");
+                telemetry.addLine("Press X = BLUE");
+                telemetry.addLine("Press B = RED");
+
+                if (gamepad1.xWasPressed())
+                {
+                    m_AllianceColor = AllianceColor.BLUE;
+                    blackboard.put(BlackboardKeys.ALLIANCE_KEY,m_AllianceColor);
+                    initState = InitState.INIT_SELECT_BLUE;
+                    //m_led.blue();
+                }
+                else if (gamepad1.bWasPressed())
+                {
+                    m_AllianceColor = AllianceColor.RED;
+                    blackboard.put(BlackboardKeys.ALLIANCE_KEY,m_AllianceColor);
+                    initState = InitState.INIT_SELECT_RED;
+                    //m_led.red();
+                    //telemetry.addData("Alliance", initState);
+                }
+                break;
+            case INIT_SELECT_BLUE:
+                telemetry.log().add("BLUE WAS SELECTED!");
+                telemetry.speak("BLUE is selected.");
+                m_isRed = false;
+                initState = InitState.INIT_READY;
+                break;
+            case INIT_SELECT_RED:
+                telemetry.log().add("RED WAS SELECTED!");
+                telemetry.speak("RED is selected.");
+                m_isRed = true;
+                initState = InitState.INIT_READY;
+                break;
+            case INIT_READY:
+
+                telemetry.addLine("Robot Ready!");
+                telemetry.addLine("Press Y to reselect color.");
+
+                //telemetry.addData("Alliance", blackboard.alliance);
+
+                telemetry.addLine("");
+                telemetry.addLine("Press START to begin.");
+
+                if (gamepad1.yWasPressed())
+                {
+                    initState = InitState.INIT_WAIT_FOR_ALLIANCE;
+                }
+                break;
+        }
         // Update localization
         follower.update();
 
@@ -169,6 +239,7 @@ public class V1First extends OpMode {
 
         blackboard.put(V1_TeleOp.BlackboardKeys.START_POSITION,follower.pose());
 
+        blackboard.put(V1_TeleOp.BlackboardKeys.ALLIANCE_KEY,m_AllianceColor);
         // Stop Pedro
         follower.stop();
 
@@ -203,11 +274,11 @@ public class V1First extends OpMode {
     }
 
     public Path parkonright() {
-        return Paths.curve(shootPose, parkonrightControl1, parkonrightControl2, parkonright).tangent();
+        return Paths.curve(inlinetopark, parkonrightControl1, parkonrightControl2, parkonright).reverseTangent();
     }
 
     public Path parkonleft() {
-        return Paths.line(shootPose, parkonleft).tangent();
+        return Paths.line(inlinetopark, parkonleft).tangent();
     }
     // =====================================
     // AUTONOMOUS COMMANDS
@@ -237,7 +308,8 @@ public class V1First extends OpMode {
         return sequential(
 
             m_intake.stopIntakeCommand,
-            follow(follower, park())
+            follow(follower, inlinetopark()),
+            smartParkCommand()
         );
     }
 
@@ -250,7 +322,7 @@ public class V1First extends OpMode {
     }
     public Command smartParkCommand() {
         return conditional(
-            () -> m_distanceSensor.getSavedValue() < 40,
+            () -> m_distanceSensor.getSavedValue() < 20,
             follow(follower, parkonright()),
             follow(follower, parkonleft())
         );
@@ -282,21 +354,6 @@ public class V1First extends OpMode {
             follow(follower,intakeToShoot()),
 
             lookHiveRaisedCommand()
-
-
-            // Shoot Pollen
-//            m_pollenServo.shootPollenCommand,
-//            waitMs(6000),
-//
-//            // Close Pollen
-//            m_pollenServo.closePollenCommand,
-//
-//            m_intake.stopIntakeCommand,
-//            follow(follower,park()),
-
-
-            // Drive to parking position
-            //follow(follower, shootToPark())
 
         );
     }
@@ -350,8 +407,6 @@ public class V1First extends OpMode {
 
         panels.update(telemetry);
     }
-
-
 
 }
 

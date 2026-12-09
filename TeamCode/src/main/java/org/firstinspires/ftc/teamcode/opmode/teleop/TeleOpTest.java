@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.subsystems.DistanceSensorSS;
 
 //import com.bylazar.telemetry.PanelsTelemetry;
 
-@TeleOp(name = "TeleOpTest")
+//@TeleOp(name = "TeleOpTest")
 public class TeleOpTest extends OpMode {
 
 
