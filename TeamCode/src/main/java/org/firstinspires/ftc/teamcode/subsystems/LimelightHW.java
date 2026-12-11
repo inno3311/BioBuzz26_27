@@ -41,6 +41,11 @@ public class LimelightHW
       init();
    }
 
+   public void setIsRed(boolean isRed)
+   {
+      m_isRed = isRed;
+   }
+
    /**
     * Init the hardware device
     */

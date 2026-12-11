@@ -14,6 +14,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.billbot.DriveBaseHW;
+import org.firstinspires.ftc.teamcode.opmode.auto.BlackboardConsts;
 import org.firstinspires.ftc.teamcode.opmode.auto.V1First;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.Flywheel;
@@ -40,7 +41,7 @@ public class V1_TeleOp extends OpMode {
     private boolean m_isRed = true;
 
     //Used to indicate which team color you are on.
-    public V1First.AllianceColor m_AllianceColor = V1First.AllianceColor.UNKNOWN;
+    public BlackboardConsts.AllianceColor m_AllianceColor = BlackboardConsts.AllianceColor.UNKNOWN;
 
     private static final double JOYSTICK_DEADBAND = 0.15;
 
@@ -84,6 +85,8 @@ public class V1_TeleOp extends OpMode {
 
     private boolean m_isAutoMode = false;
 
+    private boolean m_PollenBeingFired = true;
+
     @Override
     public void init() {
 
@@ -91,9 +94,9 @@ public class V1_TeleOp extends OpMode {
         if (blackboard.containsKey(BlackboardKeys.ALLIANCE_KEY))
         {
             m_AllianceColor =
-                (V1First.AllianceColor) blackboard.get(BlackboardKeys.ALLIANCE_KEY);
+                (BlackboardConsts.AllianceColor) blackboard.get(BlackboardKeys.ALLIANCE_KEY);
         }
-        if (m_AllianceColor == V1First.AllianceColor.BLUE)
+        if (m_AllianceColor == BlackboardConsts.AllianceColor.BLUE)
             m_isRed = false;
 
         m_follower = Constants.create(hardwareMap);
@@ -259,15 +262,62 @@ public class V1_TeleOp extends OpMode {
 
         //Sets the shooting positions (left and right) for Pollen
         if (gamepad1.right_bumper || gamepad2.right_bumper) {
+            m_PollenBeingFired = true;
+
             currentRightShootPos = rightPollenShootPose;
             currentLeftShootPos = leftPollenShootPose;
         }
 
         //Sets the shooting positions (left and right) for Nectar
         if (gamepad1.left_bumper || gamepad2.left_bumper) {
+            m_PollenBeingFired = false;
+
             currentRightShootPos = rightNectarShootPose;
             currentLeftShootPos = leftNectarShootPose;
         }
+
+
+        //Visually shows the speed of the flywheel whe trying to prepare for Pollen
+
+        if (m_PollenBeingFired)
+        {
+            if (m_flywheel.getCurrentVelocity() <= 1320 && m_flywheel.getCurrentVelocity() >= 1280)
+            {
+                m_ledHW.green();
+            }
+            else if (m_flywheel.getCurrentVelocity() > 1320)
+            {
+                m_ledHW.red();
+            }
+            else if (m_flywheel.getCurrentVelocity() < 1280 && m_flywheel.getCurrentVelocity() > 1000)
+            {
+                m_ledHW.blue();
+            }
+            else
+            {
+                m_ledHW.off();
+            }
+        }
+        else
+        {
+            if (m_flywheel.getCurrentVelocity() <= 1420 && m_flywheel.getCurrentVelocity() >= 1380)
+            {
+                m_ledHW.green();
+            }
+            else if (m_flywheel.getCurrentVelocity() > 1420)
+            {
+                m_ledHW.red();
+            }
+            else if (m_flywheel.getCurrentVelocity() < 1380 && m_flywheel.getCurrentVelocity() > 1000)
+            {
+                m_ledHW.blue();
+            }
+            else
+            {
+                m_ledHW.off();
+            }
+        }
+
 
         //Goes to right shooting position
         if (gamepad1.dpadRightWasPressed()) {

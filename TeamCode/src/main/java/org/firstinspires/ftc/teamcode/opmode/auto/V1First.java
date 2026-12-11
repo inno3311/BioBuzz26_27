@@ -61,21 +61,21 @@ public class V1First extends OpMode {
 
         private BlackboardKeys() {}
     }
-    public enum AllianceColor {
-        RED,
-        BLUE,
-        UNKNOWN
-    }
+//    public enum AllianceColor {
+//        RED,
+//        BLUE,
+//        UNKNOWN
+//    }
+//
+//    private enum InitState {
+//        INIT_WAIT_FOR_ALLIANCE,
+//        INIT_SELECT_RED,
+//        INIT_SELECT_BLUE,
+//        INIT_READY
+//    }
 
-    private enum InitState {
-        INIT_WAIT_FOR_ALLIANCE,
-        INIT_SELECT_RED,
-        INIT_SELECT_BLUE,
-        INIT_READY
-    }
-
-    public AllianceColor m_AllianceColor = V1First.AllianceColor.UNKNOWN;
-    public InitState initState = InitState.INIT_WAIT_FOR_ALLIANCE;
+    public BlackboardConsts.AllianceColor m_AllianceColor = BlackboardConsts.AllianceColor.UNKNOWN;
+    public BlackboardConsts.InitState initState = BlackboardConsts.InitState.INIT_WAIT_FOR_ALLIANCE;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -94,7 +94,7 @@ public class V1First extends OpMode {
     private final Pose inlinetoparkControl1 = poseFactory.of(14.3654, 2.0706, 0);
 
     private final Pose inlinetopark = poseFactory.of(10.7581, 60.0397, 270);
-    private final Pose parkonright = poseFactory.of(8.8438, 110.603, 0);
+    private final Pose parkonright = poseFactory.of(8.8438, 120.603, 270);
     private final Pose parkonrightControl1 = poseFactory.of(42.7294, 91.5199, 0);
     private final Pose parkonrightControl2 = poseFactory.of(30.0868, 123.4147, 0);
     private final Pose parkonleft = poseFactory.of(13.7581, 95.0397, 270);
@@ -154,16 +154,16 @@ public class V1First extends OpMode {
 
                 if (gamepad1.xWasPressed())
                 {
-                    m_AllianceColor = AllianceColor.BLUE;
+                    m_AllianceColor = BlackboardConsts.AllianceColor.BLUE;
                     blackboard.put(BlackboardKeys.ALLIANCE_KEY,m_AllianceColor);
-                    initState = InitState.INIT_SELECT_BLUE;
+                    initState = BlackboardConsts.InitState.INIT_SELECT_BLUE;
                     //m_led.blue();
                 }
                 else if (gamepad1.bWasPressed())
                 {
-                    m_AllianceColor = AllianceColor.RED;
+                    m_AllianceColor = BlackboardConsts.AllianceColor.RED;
                     blackboard.put(BlackboardKeys.ALLIANCE_KEY,m_AllianceColor);
-                    initState = InitState.INIT_SELECT_RED;
+                    initState = BlackboardConsts.InitState.INIT_SELECT_RED;
                     //m_led.red();
                     //telemetry.addData("Alliance", initState);
                 }
@@ -172,13 +172,15 @@ public class V1First extends OpMode {
                 telemetry.log().add("BLUE WAS SELECTED!");
                 telemetry.speak("BLUE is selected.");
                 m_isRed = false;
-                initState = InitState.INIT_READY;
+                m_limelight3A.setIsRed(m_isRed);
+                initState = BlackboardConsts.InitState.INIT_READY;
                 break;
             case INIT_SELECT_RED:
                 telemetry.log().add("RED WAS SELECTED!");
                 telemetry.speak("RED is selected.");
                 m_isRed = true;
-                initState = InitState.INIT_READY;
+                m_limelight3A.setIsRed(m_isRed);
+                initState = BlackboardConsts.InitState.INIT_READY;
                 break;
             case INIT_READY:
 
@@ -192,14 +194,15 @@ public class V1First extends OpMode {
 
                 if (gamepad1.yWasPressed())
                 {
-                    initState = InitState.INIT_WAIT_FOR_ALLIANCE;
+                    initState = BlackboardConsts.InitState.INIT_WAIT_FOR_ALLIANCE;
                 }
                 break;
         }
         // Update localization
         follower.update();
 
-        updateTelemetry();
+        telemetry.update();
+        //updateTelemetry();
     }
 
     // =====================================
@@ -211,6 +214,8 @@ public class V1First extends OpMode {
 
         // Schedule autonomous routine
         schedule(autoRoutine());
+
+        m_flywheel.setVelocity(1360);
     }
 
     // =====================================
@@ -274,11 +279,11 @@ public class V1First extends OpMode {
     }
 
     public Path parkonright() {
-        return Paths.curve(inlinetopark, parkonrightControl1, parkonrightControl2, parkonright).reverseTangent();
+        return Paths.curve(inlinetopark, parkonrightControl1, parkonrightControl2, parkonright).constant(parkonright);
     }
 
     public Path parkonleft() {
-        return Paths.line(inlinetopark, parkonleft).tangent();
+        return Paths.line(inlinetopark, parkonleft).constant(parkonleft);
     }
     // =====================================
     // AUTONOMOUS COMMANDS
@@ -299,6 +304,7 @@ public class V1First extends OpMode {
 
             m_intake.stopIntakeCommand,
             follow(follower, inlinetopark()),
+            m_distanceSensor.isBlockageCommand(),
             smartParkCommand()
         );
     }
@@ -309,6 +315,7 @@ public class V1First extends OpMode {
 
             m_intake.stopIntakeCommand,
             follow(follower, inlinetopark()),
+            m_distanceSensor.isBlockageCommand(),
             smartParkCommand()
         );
     }
@@ -322,7 +329,7 @@ public class V1First extends OpMode {
     }
     public Command smartParkCommand() {
         return conditional(
-            () -> m_distanceSensor.getSavedValue() < 20,
+            () -> m_distanceSensor.getSavedValue() < 35,
             follow(follower, parkonright()),
             follow(follower, parkonleft())
         );

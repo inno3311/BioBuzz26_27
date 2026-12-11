@@ -24,7 +24,9 @@ public class DistanceSensorSS
         return m_distanceSensor.getDistance(DistanceUnit.INCH);
     }
 
-    public double getSavedValue() { return m_currentDistance;}
+    public double getSavedValue() {
+        return m_currentDistance;
+    }
 
     public Command isBlockageCommand()
     {
@@ -32,14 +34,14 @@ public class DistanceSensorSS
             .setExecute(() ->
             {
                 m_currentDistance = getDistance();
-                m_opMode.telemetry.log().add(
-                String.format("Distance: %.2f inches", m_currentDistance));
+//                m_opMode.telemetry.log().add(
+//                String.format("Distance: %.2f inches", m_currentDistance));
             })
             .setDone(() ->
             {
                 m_currentDistance = getDistance();
-                m_opMode.telemetry.log().add(
-                    String.format("Done Distance: %.2f inches", m_currentDistance));
+//                m_opMode.telemetry.log().add(
+//                    String.format("Done Distance: %.2f inches", m_currentDistance));
                 return true;
             })
             //setEnd( -> {
